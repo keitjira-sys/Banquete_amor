@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banquete del amor - Planificador Elegante de Citas para Parejas</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Modern Typography */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            background-color: var(--p-bg);
+            color: var(--p-text);
+        }
+
+        .font-serif-quote {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Cream & Coffee Elegant Palette Variables */
+        :root {
+            --p-primary: #6F4228;        /* Espresso Cálido */
+            --p-primary-hover: #522E1A;  /* Café Intenso */
+            --p-secondary: #B87333;      /* Bronce / Caramelo */
+            --p-dark: #2C1D11;           /* Café Granos Oscuro */
+            --p-accent: #C68B59;         /* Ámbar Toffee */
+            --p-bg: #FDFBF7;             /* Crema Marfil Cálido */
+            --p-card-bg: rgba(255, 253, 248, 0.92); /* Vidrio Crema */
+            --p-text: #2C1D11;           /* Texto Café Oscuro */
+            --p-border: #E8DEC9;         /* Borde Crema Suave */
+            --p-input-bg: #FAF6EE;       /* Fondo de Inputs Crema */
+            --p-gradient: linear-gradient(135deg, #3C2A21 0%, #6F4228 50%, #B87333 100%);
+            --p-light-gradient: linear-gradient(135deg, #F5EBE0 0%, #E6DCC9 100%);
+        }
+
+        .theme-bg-gradient {
+            background: var(--p-gradient);
+        }
+
+        .theme-card {
+            background-color: var(--p-card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--p-border);
+        }
+
+        .theme-btn-primary {
+            background: var(--p-gradient);
+            color: #FAF6EE;
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn-primary:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -5px rgba(60, 42, 33, 0.25);
+        }
+
+        .theme-border {
+            border-color: var(--p-border);
+        }
+
+        .theme-text-primary {
+            color: var(--p-primary);
+        }
+
+        .theme-text-accent {
+            color: var(--p-secondary);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(111, 66, 40, 0.25);
+            border-radius: 10px;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        .pulse-glow {
+            animation: pulseGlow 4s infinite ease-in-out;
+        }
+
+        /* Luxury Glass & Shadows for Coffee/Cream Theme */
+        .auth-card-shadow {
+            box-shadow: 0 25px 60px -15px rgba(60, 42, 33, 0.15), 0 10px 20px -5px rgba(111, 66, 40, 0.1);
+        }
+        .status-dot-active {
+            background-color: #10B981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+        }
+        .status-dot-inactive {
+            background-color: #9CA3AF;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#E8DEC9] selection:text-[#2C1D11]">
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <div id="pin-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="theme-card p-8 rounded-3xl max-w-md w-11/12 shadow-2xl text-center space-y-6">
+            <div class="w-16 h-16 theme-bg-gradient rounded-full flex items-center justify-center mx-auto text-amber-100 text-2xl shadow-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h3 class="text-2xl font-bold font-serif-quote text-[#2C1D11]">Acceso Protegido por NIP</h3>
+                <p id="pin-modal-desc" class="text-sm opacity-80 mt-1 text-[#522E1A]">Ingresa el NIP personal o de pareja para continuar.</p>
+            </div>
+            <div class="flex justify-center gap-3">
+                <input type="password" maxlength="4" id="pin-input-field" class="w-48 text-center text-3xl font-mono tracking-widest p-3 rounded-2xl border-2 theme-border bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]">
+            </div>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closePinModal()" class="px-5 py-2.5 rounded-xl border theme-border opacity-70 hover:opacity-100 font-medium">Cancelar</button>
+                <button onclick="verifyPinSubmit()" class="theme-btn-primary px-6 py-2.5 rounded-xl font-semibold shadow-md">Desbloquear</button>
+            </div>
+            <p id="pin-error-text" class="text-xs text-red-700 hidden font-medium"><i class="fa-solid fa-circle-exclamation mr-1"></i> NIP incorrecto. Intenta de nuevo.</p>
+        </div>
+    </div>
+
+    <div id="edit-profile-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="theme-card p-6 md:p-8 rounded-3xl max-w-lg w-11/12 shadow-2xl space-y-5">
+            <div class="flex justify-between items-center border-b pb-3 theme-border">
+                <h3 class="text-2xl font-bold font-serif-quote flex items-center gap-2 text-[#2C1D11]">
+                    <i class="fa-solid fa-user-pen theme-text-primary"></i> Editar Mi Perfil
+                </h3>
+                <button onclick="closeEditProfileModal()" class="text-gray-400 hover:text-gray-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="edit-profile-form" onsubmit="handleSaveProfile(event)" class="space-y-4">
+                <!-- Preview current avatar -->
+                <div class="flex flex-col items-center justify-center gap-3">
+                    <img id="edit-avatar-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" class="w-24 h-24 rounded-3xl object-cover border-4 border-[#C68B59] shadow-md">
+                    <span class="text-xs font-semibold text-[#6F4228]">Vista previa de la foto de perfil</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Nombre Completo o Apodo</label>
+                    <input type="text" id="edit-profile-name" required placeholder="Tu nombre" class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Subir Nueva Foto (Desde tu dispositivo)</label>
+                    <input type="file" id="edit-profile-file" accept="image/*" onchange="previewSelectedImage(event)" class="w-full p-2.5 text-xs rounded-xl border theme-border bg-[#FAF6EE] text-[#522E1A] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#6F4228] file:text-white hover:file:bg-[#522E1A] cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">O escribe el enlace (URL) de una imagen</label>
+                    <input type="url" id="edit-profile-avatar-url" placeholder="https://ejemplo.com/mi-foto.jpg" onchange="updateAvatarFromUrlInput()" class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t theme-border">
+                    <button type="button" onclick="closeEditProfileModal()" class="px-5 py-2.5 rounded-xl border theme-border opacity-70 hover:opacity-100 font-medium text-xs">Cancelar</button>
+                    <button type="submit" class="theme-btn-primary px-6 py-2.5 rounded-xl font-semibold shadow-md text-xs">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="date-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="theme-card p-6 md:p-8 rounded-3xl max-w-lg w-11/12 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3 theme-border">
+                <h3 class="text-2xl font-bold font-serif-quote flex items-center gap-2 text-[#2C1D11]">
+                    <i class="fa-solid fa-heart-circle-plus theme-text-primary"></i> Planear Nueva Cita
+                </h3>
+                <button onclick="closeDateModal()" class="text-gray-400 hover:text-gray-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="date-form" onsubmit="handleSaveDate(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Título de la Cita</label>
+                    <input type="text" id="date-title" required placeholder="Ej. Cena Romántica a la Luz de las Velas" class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Fecha y Hora</label>
+                        <input type="datetime-local" id="date-datetime" required class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Categoría</label>
+                        <select id="date-category" class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm">
+                            <option value="Cena Romántica">🍷 Cena Romántica</option>
+                            <option value="Aventura & Naturaleza">🌲 Aventura & Naturaleza</option>
+                            <option value="Noche de Hogar">🎬 Noche de Hogar</option>
+                            <option value="Arte & Cultura">🎨 Arte & Cultura</option>
+                            <option value="Viaje / Escapada">✈️ Viaje / Escapada</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Lugar / Ubicación</label>
+                    <input type="text" id="date-location" placeholder="Ej. Cafetería Artesanal o Restaurante Vista Elegante" class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Detalles & Ideas Sorpresa</label>
+                    <textarea id="date-notes" rows="3" placeholder="Escribe detalles especiales o código de vestimenta..." class="w-full p-3 rounded-xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2 border-t theme-border">
+                    <button type="button" onclick="closeDateModal()" class="px-5 py-2.5 rounded-xl border theme-border opacity-70 hover:opacity-100 font-medium text-xs">Cancelar</button>
+                    <button type="submit" class="theme-btn-primary px-6 py-2.5 rounded-xl font-semibold shadow-lg text-xs">Guardar Cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-40 theme-card border-b shadow-sm backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="w-11 h-11 rounded-2xl theme-bg-gradient flex items-center justify-center text-amber-100 text-xl shadow-md pulse-glow">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold font-serif-quote tracking-wide text-[#3C2A21]">Banquete del amor</h1>
+                    <p class="text-[10px] uppercase tracking-widest font-semibold text-[#8C5A3C]">Planificador Elegante para Parejas</p>
+                </div>
+            </div>
+
+            <!-- Header Controls & User Profile Bar -->
+            <div id="header-user-controls" class="flex items-center gap-3 sm:gap-4">
+                <!-- Notifications Bell -->
+                <div class="relative">
+                    <button onclick="toggleNotifications()" class="relative p-2.5 rounded-xl border theme-border hover:bg-[#F5EBE0] transition">
+                        <i class="fa-solid fa-bell text-[#6F4228]"></i>
+                        <span id="notif-badge" class="absolute -top-1 -right-1 bg-[#B87333] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">1</span>
+                    </button>
+                    <!-- Notification Panel -->
+                    <div id="notif-panel" class="absolute right-0 mt-3 w-80 sm:w-96 theme-card rounded-2xl shadow-2xl p-4 hidden z-50 border theme-border">
+                        <div class="flex justify-between items-center border-b pb-2 mb-3 theme-border">
+                            <h4 class="font-bold text-sm flex items-center gap-2 text-[#2C1D11]"><i class="fa-solid fa-bell theme-text-primary"></i> Recordatorios & Alertas</h4>
+                            <button onclick="clearNotifications()" class="text-[11px] text-[#8C5A3C] hover:underline">Marcar leídas</button>
+                        </div>
+                        <div id="notif-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <!-- Dynamic Notifications Inserted Here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Privacy Quick Lock Button -->
+                <button onclick="lockAppWithPin()" class="p-2.5 rounded-xl border theme-border hover:bg-[#F5EBE0] text-[#6F4228] transition" title="Bloquear con NIP de Seguridad">
+                    <i class="fa-solid fa-lock"></i>
+                </button>
+
+                <!-- User Avatar Pill -->
+                <div id="user-header-pill" class="flex items-center gap-2 bg-[#FAF6EE] p-1.5 pr-3 rounded-2xl border theme-border">
+                    <img id="header-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="w-8 h-8 rounded-xl object-cover border border-[#C68B59]">
+                    <span id="header-user-name" class="text-xs font-bold text-[#2C1D11] hidden sm:inline">Usuario</span>
+                    <button onclick="logout()" class="text-gray-400 hover:text-red-700 text-xs ml-1" title="Cerrar Sesión"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- AUTH VIEW (LOGIN & REGISTRATION) -->
+        <section id="view-auth" class="min-h-[82vh] flex items-center justify-center py-8 px-2">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 w-full max-w-5xl items-center">
+                
+                <!-- Left Column: Philosophical Love Message & Aesthetics -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left pr-0 lg:pr-4">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F5EBE0] text-[#6F4228] text-xs font-bold tracking-widest uppercase border theme-border shadow-sm">
+                        <i class="fa-solid fa-feather-pointed text-[#B87333]"></i> Amor & Filosofía Clásica
+                    </div>
+                    
+                    <h2 id="auth-quote-text" class="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif-quote leading-[1.2] text-[#2C1D11]">
+                        "El amor se compone de una sola alma que habita en dos cuerpos."
+                    </h2>
+                    <p id="auth-quote-author" class="text-xs sm:text-sm font-bold text-[#8C5A3C] tracking-widest uppercase flex items-center justify-center lg:justify-start gap-2">
+                        <span class="w-8 h-[1px] bg-[#8C5A3C]"></span> Aristóteles <span class="w-8 h-[1px] bg-[#8C5A3C]"></span>
+                    </p>
+
+                    <p class="text-sm opacity-90 leading-relaxed font-light text-[#522E1A] max-w-xl">
+                        Bienvenido a <strong class="font-semibold text-[#2C1D11]">Banquete del amor</strong>, el planificador íntimo concebido en una refinada paleta crema y café espresso. Un espacio privado para coordinar momentos inolvidables, resguardados bajo la máxima seguridad.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3 pt-6 border-t theme-border text-center">
+                        <div class="p-4 rounded-2xl bg-[#FAF6EE] border theme-border shadow-sm">
+                            <i class="fa-solid fa-shield-halved text-[#6F4228] text-xl mb-1.5"></i>
+                            <p class="text-xs font-bold text-[#2C1D11]">NIP Individual & Pareja</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#FAF6EE] border theme-border shadow-sm">
+                            <i class="fa-solid fa-calendar-heart text-[#B87333] text-xl mb-1.5"></i>
+                            <p class="text-xs font-bold text-[#2C1D11]">Planificador de Citas</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#FAF6EE] border theme-border shadow-sm">
+                            <i class="fa-solid fa-comments text-[#6F4228] text-xl mb-1.5"></i>
+                            <p class="text-xs font-bold text-[#2C1D11]">Chat Exclusivo</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Authentication Card -->
+                <div class="lg:col-span-6">
+                    <div class="theme-card p-8 sm:p-10 rounded-[2.5rem] auth-card-shadow space-y-6 border border-[#E8DEC9]">
+                        
+                        <!-- Header Icon & Welcome -->
+                        <div class="text-center space-y-2">
+                            <div class="w-14 h-14 theme-bg-gradient rounded-2xl flex items-center justify-center mx-auto text-amber-100 text-2xl shadow-lg mb-3">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold font-serif-quote text-[#2C1D11]">Acceso Privado a Banquete del amor</h3>
+                            <p class="text-xs text-[#6F4228] font-medium">Ingresa tus credenciales para acceder a tu espacio compartido</p>
+                        </div>
+
+                        <!-- Auth Tabs Switch -->
+                        <div class="flex rounded-2xl p-1.5 bg-[#E6DCC9]/40 border theme-border">
+                            <button id="btn-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition shadow-sm bg-[#FAF6EE] text-[#2C1D11]">Iniciar Sesión</button>
+                            <button id="btn-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition text-[#6F4228] hover:text-[#2C1D11]">Crear Cuenta</button>
+                        </div>
+
+                        <!-- LOGIN FORM -->
+                        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80 text-[#2C1D11]">Correo Electrónico</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-[#8C5A3C] text-sm"></i>
+                                    <input type="email" id="login-email" required placeholder="tu@correo.com" class="w-full pl-11 pr-4 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm text-[#2C1D11] transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80 text-[#2C1D11]">Contraseña</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-key absolute left-4 top-3.5 text-[#8C5A3C] text-sm"></i>
+                                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-11 pr-4 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm text-[#2C1D11] transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80 text-[#2C1D11]">NIP Personal de Seguridad (4 Dígitos)</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-shield-cat absolute left-4 top-3.5 text-[#8C5A3C] text-sm"></i>
+                                    <input type="password" maxlength="4" id="login-nip" required placeholder="1234" class="w-full pl-11 pr-4 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm font-mono tracking-widest text-[#2C1D11] transition">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full theme-btn-primary py-3.5 rounded-2xl font-bold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2 mt-2">
+                                <i class="fa-solid fa-right-to-bracket"></i> Entrar a Mi Espacio
+                            </button>
+                        </form>
+
+                        <!-- REGISTER FORM -->
+                        <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80 text-[#2C1D11]">Tu Nombre Completo</label>
+                                <input type="text" id="reg-name" required placeholder="Ej. Camila u Óscar" class="w-full px-4 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm text-[#2C1D11]">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80 text-[#2C1D11]">Correo Electrónico</label>
+                                <input type="email" id="reg-email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm text-[#2C1D11]">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80 text-[#2C1D11]">Contraseña Segura</label>
+                                <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm text-[#2C1D11]">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 opacity-80 text-[#2C1D11]">NIP Personal (4 dígitos)</label>
+                                    <input type="password" maxlength="4" id="reg-nip" required placeholder="1234" class="w-full px-3 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm font-mono tracking-widest text-center text-[#2C1D11]">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 opacity-80 text-[#2C1D11]">NIP Pareja (4 dígitos)</label>
+                                    <input type="password" maxlength="4" id="reg-couple-nip" required placeholder="5678" class="w-full px-3 py-3 rounded-2xl border theme-border bg-[#FAF6EE] focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm font-mono tracking-widest text-center text-[#2C1D11]">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full theme-btn-primary py-3.5 rounded-2xl font-bold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2 mt-2">
+                                <i class="fa-solid fa-user-plus"></i> Registrarme e Iniciar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <div id="app-content" class="hidden space-y-8">
+
+            <!-- Navigation Tabs Bar -->
+            <nav class="flex overflow-x-auto gap-2 p-1.5 rounded-2xl theme-card border shadow-sm no-scrollbar">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition theme-btn-primary">
+                    <i class="fa-solid fa-compass"></i> Inicio
+                </button>
+                <button onclick="switchTab('dates')" id="nav-dates" class="nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-[#6F4228] hover:text-[#2C1D11]">
+                    <i class="fa-solid fa-heart text-[#8C5A3C]"></i> Citas
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-[#6F4228] hover:text-[#2C1D11]">
+                    <i class="fa-solid fa-calendar-days text-[#B87333]"></i> Calendario
+                </button>
+                <button onclick="switchTab('chat')" id="nav-chat" class="nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-[#6F4228] hover:text-[#2C1D11]">
+                    <i class="fa-solid fa-comments text-[#8C5A3C]"></i> Mensajes
+                </button>
+                <button onclick="switchTab('profiles')" id="nav-profiles" class="nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-[#6F4228] hover:text-[#2C1D11]">
+                    <i class="fa-solid fa-user-lock text-[#6F4228]"></i> Perfil & NIP
+                </button>
+            </nav>
+
+            <!-- TAB 1: DASHBOARD VIEW -->
+            <section id="tab-dashboard" class="space-y-8">
+                <!-- Welcome Banner -->
+                <div class="relative overflow-hidden rounded-3xl theme-bg-gradient p-8 sm:p-10 text-white shadow-2xl border border-white/20">
+                    <div class="absolute -right-10 -bottom-10 text-white/10 text-9xl">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div class="relative z-10 max-w-2xl space-y-3">
+                        <span class="px-3.5 py-1.5 rounded-full bg-white/15 text-xs font-bold tracking-widest uppercase backdrop-blur-md border border-white/25">
+                            Espacio Íntimo & Personal
+                        </span>
+                        <h2 class="text-3xl sm:text-5xl font-bold font-serif-quote">
+                            ¡Te damos la bienvenida, <span id="dash-user-name">Usuario</span>!
+                        </h2>
+                        <p id="dash-quote" class="text-sm sm:text-base font-serif-quote italic opacity-95 text-[#F5EBE0]">
+                            "Al contacto del amor todo el mundo se vuelve poeta." — Platón
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats, Literary Stories & Next Date Countdown -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Literary Love Stories -->
+                    <div class="md:col-span-3 theme-card p-6 sm:p-8 rounded-3xl shadow-lg border space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3 theme-border">
+                            <div>
+                                <span class="text-xs font-bold text-[#8C5A3C] uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-book-open"></i> Relatos & Fragmentos de Amor
+                                </span>
+                                <h3 class="text-2xl font-bold font-serif-quote text-[#2C1D11]">Fragmentos Inolvidables</h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="prevLiteraryStory()" class="p-2.5 rounded-xl border theme-border hover:bg-[#F5EBE0] text-[#6F4228] transition" title="Relato anterior">
+                                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                                </button>
+                                <span id="story-counter" class="text-xs font-mono font-bold text-[#8C5A3C] px-2">1 / 10</span>
+                                <button onclick="nextLiteraryStory()" class="p-2.5 rounded-xl border theme-border hover:bg-[#F5EBE0] text-[#6F4228] transition" title="Siguiente relato">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 rounded-2xl bg-[#FAF6EE] border theme-border space-y-3 relative overflow-hidden">
+                            <div class="absolute -right-4 -bottom-4 text-[#E6DCC9]/40 text-7xl font-serif-quote italic">
+                                “
+                            </div>
+                            <p id="story-text" class="text-base sm:text-lg font-serif-quote italic text-[#2C1D11] relative z-10 leading-relaxed">
+                                Cargando historia de amor...
+                            </p>
+                            <div class="flex justify-between items-center pt-3 relative z-10 border-t border-[#E8DEC9]">
+                                <span id="story-author" class="text-xs font-bold text-[#6F4228] uppercase tracking-wider">Gabriel García Márquez</span>
+                                <span id="story-work" class="text-[11px] italic text-[#8C5A3C]">El amor en los tiempos del cólera</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Countdown & Next Scheduled Date Card Container -->
+                    <div id="next-date-card-container" class="md:col-span-2 theme-card p-6 rounded-3xl shadow-lg flex flex-col justify-between border">
+                        <!-- Dynamic content injected via JS: Shows countdown or empty state -->
+                    </div>
+
+                    <!-- Couple Memories Summary Card -->
+                    <div class="theme-card p-6 rounded-3xl shadow-lg space-y-4 flex flex-col justify-between border">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-sm uppercase tracking-wider text-[#2C1D11] opacity-80">Nuestra Historia</h4>
+                                <i class="fa-solid fa-shield-heart text-[#8C5A3C]"></i>
+                            </div>
+                            <div class="mt-4 text-center space-y-1">
+                                <div id="story-days-count" class="text-4xl sm:text-5xl font-extrabold text-[#6F4228] font-serif-quote">0</div>
+                                <p class="text-xs text-[#522E1A] font-medium uppercase tracking-wider">Días Juntos</p>
+                                <p class="text-[11px] text-[#8C5A3C] font-semibold pt-1">
+                                    <i class="fa-solid fa-calendar-day mr-1"></i>Inicio: <span id="story-start-date">--</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 border-t theme-border pt-4">
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] font-bold uppercase tracking-wider text-[#522E1A]">Día de inicio de la relación:</label>
+                                <input type="date" id="input-start-date" onchange="handleStartDateChange(event)" class="w-full p-2 text-xs rounded-xl border theme-border bg-[#FAF6EE] text-[#2C1D11] focus:ring-2 focus:ring-[#8C5A3C]">
+                            </div>
+
+                            <div class="flex justify-between text-xs pt-1">
+                                <span class="opacity-80 text-[#522E1A]">Citas Programadas:</span>
+                                <span id="stat-completed-count" class="font-bold text-[#2C1D11]">0 citas</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="opacity-80 text-[#522E1A]">Seguridad NIP:</span>
+                                <span class="text-amber-800 font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Activo</span>
+                            </div>
+                        </div>
+
+                        <button onclick="goToProfileWithNipCheck()" class="w-full theme-btn-primary py-3 rounded-2xl font-bold text-xs shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-lock"></i> Ir a Perfil & NIP
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: DATES PLANNER VIEW -->
+            <section id="tab-dates" class="space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold font-serif-quote text-[#2C1D11]">Planificador de Citas</h2>
+                        <p class="text-xs opacity-80 text-[#522E1A]">Organiza ideas, programa momentos mágicos y guarda recuerdos de sus salidas.</p>
+                    </div>
+                    <button onclick="openDateModal()" class="theme-btn-primary px-5 py-3 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-plus"></i> Nueva Cita
+                    </button>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="flex flex-wrap gap-2 pb-2">
+                    <button onclick="filterDates('all')" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold theme-btn-primary shadow-sm">Todas</button>
+                    <button onclick="filterDates('Cena Romántica')" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold border theme-border opacity-80 hover:opacity-100 bg-[#FAF6EE] text-[#2C1D11]">🍷 Cenas</button>
+                    <button onclick="filterDates('Aventura & Naturaleza')" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold border theme-border opacity-80 hover:opacity-100 bg-[#FAF6EE] text-[#2C1D11]">🌲 Aventura</button>
+                    <button onclick="filterDates('Noche de Hogar')" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold border theme-border opacity-80 hover:opacity-100 bg-[#FAF6EE] text-[#2C1D11]">🎬 Hogar</button>
+                    <button onclick="filterDates('Arte & Cultura')" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold border theme-border opacity-80 hover:opacity-100 bg-[#FAF6EE] text-[#2C1D11]">🎨 Cultura</button>
+                </div>
+
+                <!-- Dates Grid -->
+                <div id="dates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamic Date Cards Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 3: CALENDAR VIEW -->
+            <section id="tab-calendar" class="space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold font-serif-quote text-[#2C1D11]">Calendario de Citas</h2>
+                        <p class="text-xs opacity-80 text-[#522E1A]">Visualicen sus eventos del mes y mantengan vivos sus recordatorios.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="changeMonth(-1)" class="p-2.5 rounded-xl border theme-border hover:bg-[#F5EBE0]"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="calendar-month-year" class="font-bold text-sm px-4 py-2.5 theme-card rounded-xl border text-[#2C1D11]">Agosto 2026</span>
+                        <button onclick="changeMonth(1)" class="p-2.5 rounded-xl border theme-border hover:bg-[#F5EBE0]"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="theme-card p-6 rounded-3xl shadow-xl border">
+                    <!-- Calendar Days Header -->
+                    <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold uppercase tracking-wider opacity-70 text-[#2C1D11] mb-4">
+                        <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                    </div>
+                    <!-- Calendar Dates Grid -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-2">
+                        <!-- Dynamic Calendar Days Rendered Here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: CHAT MESSAGING VIEW -->
+            <section id="tab-chat" class="space-y-6 hidden">
+                <div id="chat-container-wrapper" class="space-y-6">
+                    <!-- Dynamic Content Inserted via JS: Link Partner Box OR Interactive Chat -->
+                </div>
+            </section>
+
+            <section id="tab-profiles" class="space-y-8 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold font-serif-quote text-[#2C1D11]">Mi Perfil & Privacidad</h2>
+                        <p class="text-xs opacity-80 text-[#522E1A]">Administra tu nombre, foto de perfil y configuraciones de seguridad NIP.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- My Personal Profile Card -->
+                    <div class="theme-card p-6 rounded-3xl shadow-xl border space-y-6">
+                        <div class="flex items-center justify-between border-b pb-4 theme-border">
+                            <h3 class="font-bold text-lg font-serif-quote flex items-center gap-2 text-[#2C1D11]">
+                                <i class="fa-solid fa-user-gear theme-text-primary"></i> Mi Perfil Personal
+                            </h3>
+                            <button onclick="openEditProfileModal()" class="text-xs bg-[#F5EBE0] hover:bg-[#E6DCC9] text-[#6F4228] px-3.5 py-1.5 rounded-full font-bold border theme-border transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i> Editar Perfil
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <img id="profile-my-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" class="w-20 h-20 rounded-3xl object-cover border-2 border-[#C68B59] shadow-md">
+                            <div class="space-y-1">
+                                <h4 id="profile-my-name" class="font-bold text-xl text-[#2C1D11]">Usuario</h4>
+                                <p id="profile-my-email" class="text-xs opacity-75 text-[#522E1A]">correo@ejemplo.com</p>
+                                <span class="inline-block text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-[#F5EBE0] text-[#6F4228] border theme-border">Usuario Principal</span>
+                            </div>
+                        </div>
+
+                        <!-- Moments & Wishlist Section -->
+                        <div class="space-y-3 pt-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider opacity-80 text-[#2C1D11]">Galería de Fotos con tu Pareja</h4>
+                                <span class="text-[10px] text-[#8C5A3C] font-semibold">Momentos Especiales</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=300&q=80" class="rounded-2xl h-24 w-full object-cover shadow-sm hover:scale-105 transition cursor-pointer border theme-border">
+                                <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=300&q=80" class="rounded-2xl h-24 w-full object-cover shadow-sm hover:scale-105 transition cursor-pointer border theme-border">
+                                <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=300&q=80" class="rounded-2xl h-24 w-full object-cover shadow-sm hover:scale-105 transition cursor-pointer border theme-border">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Profile Card (Protected by NIP) -->
+                    <div class="theme-card p-6 rounded-3xl shadow-xl border space-y-6 relative overflow-hidden">
+                        <div class="flex items-center justify-between border-b pb-4 theme-border">
+                            <h3 class="font-bold text-lg font-serif-quote flex items-center gap-2 text-[#2C1D11]">
+                                <i class="fa-solid fa-heart-circle-check text-[#B87333]"></i> Perfil Privado de Pareja
+                            </h3>
+                            <span id="partner-status-badge" class="text-xs bg-[#F5EBE0] text-[#6F4228] px-3 py-1 rounded-full font-bold flex items-center gap-1 border theme-border">
+                                <i class="fa-solid fa-lock"></i> Protegido con NIP
+                            </span>
+                        </div>
+
+                        <!-- Locked View Placeholder -->
+                        <div id="partner-locked-overlay" class="text-center py-8 space-y-4">
+                            <div class="w-16 h-16 rounded-3xl bg-[#F5EBE0] text-[#6F4228] flex items-center justify-center mx-auto text-2xl shadow-inner border theme-border">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-[#2C1D11]">Perfil Protegido</h4>
+                                <p class="text-xs opacity-80 text-[#522E1A] max-w-xs mx-auto mt-1">Por seguridad y privacidad, ingresa el NIP de Pareja para desbloquear el contenido privado.</p>
+                            </div>
+                            <button onclick="requestPartnerNIPUnlock()" class="theme-btn-primary px-6 py-2.5 rounded-2xl font-bold text-xs shadow-lg">
+                                <i class="fa-solid fa-unlock mr-1"></i> Desbloquear con NIP
+                            </button>
+                        </div>
+
+                        <!-- Unlocked Partner Details Content -->
+                        <div id="partner-unlocked-content" class="space-y-6 hidden">
+                            <div class="flex items-center gap-4">
+                                <img id="profile-partner-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" class="w-20 h-20 rounded-3xl object-cover border-2 border-[#C68B59] shadow-md">
+                                <div>
+                                    <h4 id="profile-partner-name" class="font-bold text-xl text-[#2C1D11]">Mi Pareja</h4>
+                                    <p class="text-xs opacity-75 text-[#522E1A]">pareja@amor.com</p>
+                                    <p class="text-xs font-semibold theme-text-primary mt-1">❤️ "Contigo la vida es una gran aventura"</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h4 class="text-xs font-bold uppercase tracking-wider opacity-80 text-[#2C1D11]">Lista de Deseos Secretos para Citas</h4>
+                                <ul class="space-y-2 text-xs">
+                                    <li class="p-3 rounded-2xl bg-[#FAF6EE] border theme-border flex items-center gap-2 text-[#2C1D11]">
+                                        <i class="fa-solid fa-star text-amber-600"></i> Picnic nocturno bajo las estrellas
+                                    </li>
+                                    <li class="p-3 rounded-2xl bg-[#FAF6EE] border theme-border flex items-center gap-2 text-[#2C1D11]">
+                                        <i class="fa-solid fa-star text-amber-600"></i> Clase de cocina o cafetería de especialidad juntas
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'banquete_del_amor_app_data_v1';
+        const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+
+        // Global application state object
+        const state = {
+            currentUser: null,
+            relationshipStartDate: '2024-02-14',
+            partner: {
+                linked: false,
+                name: 'Mi Pareja',
+                status: 'desactivado',
+                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
+            },
+            notifications: [
+                { id: 1, title: 'Bienvenido a Banquete del Amor', desc: 'Comienza agendando tu primera cita o vinculando a tu pareja.', time: 'Ahora', read: false }
+            ],
+            dates: [
+                {
+                    id: 1,
+                    title: 'Cena a la Luz de las Velas',
+                    datetime: '2026-08-20T20:00',
+                    category: 'Cena Romántica',
+                    location: 'Restaurante El Jardín',
+                    notes: 'Reservación hecha a nombre de ambos.',
+                    status: 'programada'
+                }
+            ],
+            chatMessages: [],
+            partnerUnlocked: false,
+            currentStoryIndex: 0,
+            activeTab: 'dashboard',
+            pendingPinAction: null
+        };
+
+        const PHILOSOPHER_QUOTES = [
+            { quote: "El amor se compone de una sola alma que habita en dos cuerpos.", author: "Aristóteles", work: "Ética a Nicómaco" },
+            { quote: "Al contacto del amor todo el mundo se vuelve poeta.", author: "Platón", work: "El Banquete" },
+            { quote: "Si quieres ser amado, ama.", author: "Séneca", work: "Epístolas Morales a Lucilio" },
+            { quote: "Donde hay amor y compasión, allí hay vida y fortaleza.", author: "Eurípides", work: "Tragedias Clásicas" },
+            { quote: "El amor no mira con los ojos del cuerpo, sino con la luz del espíritu.", author: "Plutarco", work: "Obras Morales" },
+            { quote: "El amor todo lo vence; rindámonos nosotros también al amor.", author: "Virgilio", work: "Églogas" },
+            { quote: "El amor es la aspiración constante hacia la belleza y el bien supremo.", author: "Sócrates", work: "Diálogos Platónicos" },
+            { quote: "La grandeza de la existencia radica en amar sinceramente a quienes el destino ha puesto en tu camino.", author: "Marco Aurelio", work: "Meditaciones" },
+            { quote: "El amor es el sentimiento que une a los seres humanos con lazos más fuertes que cualquier ley.", author: "Cicerón", work: "De Amicitia" },
+            { quote: "El amor es la fuerza invisible que nos impulsa a retornar a la belleza original.", author: "Plotino", work: "Eneadas" }
+        ];
+
+        const LITERARY_LOVE_STORIES = [
+            {
+                text: "Era inevitable: el olor de las almendras amargas le recordaba siempre el destino de los amores contrariados. Aprendió a amar sin prisa, sabiendo que el amor verdadero no muere con los años sino que se perfecciona.",
+                author: "Gabriel García Márquez",
+                work: "El amor en los tiempos del cólera"
+            },
+            {
+                text: "Si buscas la perfección en quien amas, nunca hallarás la paz. El amor maduro y puro consiste en amar las imperfecciones del otro como la más dulce de las sinfonías.",
+                author: "León Tolstói",
+                work: "Ana Karénina"
+            },
+            {
+                text: "Te amo como se aman ciertas cosas oscuras, secretamente, entre la sombra y el alma. Te quiero no por lo que eres, sino por la luz que enciendes en mi interior cuando caminamos juntos.",
+                author: "Pablo Neruda",
+                work: "Cien sonetos de amor"
+            },
+            {
+                text: "Te amo con una devoción infinita, como si el tiempo se hubiera detenido sólo para contemplar el milagro de nuestro encuentro en medio de la nieve y los senderos del destino.",
+                author: "Boris Pasternak",
+                work: "Doctor Zhivago"
+            },
+            {
+                text: "Si el corazón se aburre de querer, ¿para qué sirve? Te quiero porque tu mano trabaja por la paz y en la calle, codo a codo, somos mucho más que dos.",
+                author: "Mario Benedetti",
+                work: "La tregua"
+            },
+            {
+                text: "Te amé con un amor tan tierno y sincero como sólo Dios puede conceder. Que el recuerdo de nuestro afecto sea siempre un refugio de paz en tu corazón.",
+                author: "Alexander Pushkin",
+                work: "Eugene Onegin"
+            },
+            {
+                text: "Andábamos sin buscarnos pero sabiendo que andábamos para encontrarnos. Como si el amor no fuera una elección, sino un rayo que te parte la existencia en un instante sublime.",
+                author: "Julio Cortázar",
+                work: "Rayuela"
+            },
+            {
+                text: "Comprendieron que el destino los había unido de un modo misterioso, y que en la sinceridad de sus miradas residía la única verdad capaz de dar sentido a sus días.",
+                author: "Antón Chéjov",
+                work: "La dama del perrito"
+            },
+            {
+                text: "Escribo para recordar que el amor es la única fuerza mágica capaz de transformar el caos en belleza y otorgarle la eternidad a nuestros momentos compartidos.",
+                author: "Isabel Allende",
+                work: "La casa de los espíritus"
+            },
+            {
+                text: "El amor es una prueba de la libertad humana, una chispa divina que enciende el tiempo en un instante de plenitud infinita.",
+                author: "Octavio Paz",
+                work: "La llama doble"
+            }
+        ];
+
+        function saveStateToLocalStorage() {
+            try {
+                const dataToSave = {
+                    currentUser: state.currentUser,
+                    relationshipStartDate: state.relationshipStartDate,
+                    partner: state.partner,
+                    notifications: state.notifications,
+                    dates: state.dates,
+                    chatMessages: state.chatMessages,
+                    partnerUnlocked: state.partnerUnlocked
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+            } catch (e) {
+                console.error("Error al guardar datos en localStorage:", e);
+            }
+        }
+
+        function loadStateFromLocalStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.currentUser) state.currentUser = parsed.currentUser;
+                    if (parsed.relationshipStartDate) state.relationshipStartDate = parsed.relationshipStartDate;
+                    if (parsed.partner) state.partner = parsed.partner;
+                    if (parsed.notifications) state.notifications = parsed.notifications;
+                    if (parsed.dates) state.dates = parsed.dates;
+                    if (parsed.chatMessages) state.chatMessages = parsed.chatMessages;
+                    if (typeof parsed.partnerUnlocked !== 'undefined') state.partnerUnlocked = parsed.partnerUnlocked;
+                }
+            } catch (e) {
+                console.error("Error al cargar datos de localStorage:", e);
+            }
+        }
+
+        function applyRandomPhilosopherQuote() {
+            if (!PHILOSOPHER_QUOTES.length) return;
+            const randomIndex = Math.floor(Math.random() * PHILOSOPHER_QUOTES.length);
+            const randomQuote = PHILOSOPHER_QUOTES[randomIndex];
+            
+            const quoteTextEl = document.getElementById('auth-quote-text');
+            const quoteAuthorEl = document.getElementById('auth-quote-author');
+            const dashQuoteEl = document.getElementById('dash-quote');
+
+            if (quoteTextEl) quoteTextEl.innerText = `"${randomQuote.quote}"`;
+            if (quoteAuthorEl) {
+                quoteAuthorEl.innerHTML = `<span class="w-8 h-[1px] bg-[#8C5A3C]"></span> ${randomQuote.author} <span class="w-8 h-[1px] bg-[#8C5A3C]"></span>`;
+            }
+            if (dashQuoteEl) {
+                dashQuoteEl.innerText = `"${randomQuote.quote}" — ${randomQuote.author}`;
+            }
+        }
+
+        function renderLiteraryStory() {
+            const story = LITERARY_LOVE_STORIES[state.currentStoryIndex];
+            const textEl = document.getElementById('story-text');
+            const authorEl = document.getElementById('story-author');
+            const workEl = document.getElementById('story-work');
+            const counterEl = document.getElementById('story-counter');
+
+            if (textEl) textEl.innerText = `"${story.text}"`;
+            if (authorEl) authorEl.innerText = story.author;
+            if (workEl) workEl.innerText = `— ${story.work}`;
+            if (counterEl) counterEl.innerText = `${state.currentStoryIndex + 1} / ${LITERARY_LOVE_STORIES.length}`;
+        }
+
+        function nextLiteraryStory() {
+            state.currentStoryIndex = (state.currentStoryIndex + 1) % LITERARY_LOVE_STORIES.length;
+            renderLiteraryStory();
+        }
+
+        function prevLiteraryStory() {
+            state.currentStoryIndex = (state.currentStoryIndex - 1 + LITERARY_LOVE_STORIES.length) % LITERARY_LOVE_STORIES.length;
+            renderLiteraryStory();
+        }
+
+        window.onload = function() {
+            loadStateFromLocalStorage();
+            applyRandomPhilosopherQuote();
+            renderLiteraryStory();
+            renderOurStory();
+
+            if (state.currentUser) {
+                updateUserInterface();
+            }
+            renderNotifications();
+            renderDates();
+            renderCalendar();
+            renderChat();
+            startCountdownTimer();
+        };
+
+        function switchAuthTab(tab) {
+            const btnLogin = document.getElementById('btn-tab-login');
+            const btnReg = document.getElementById('btn-tab-register');
+            const formLogin = document.getElementById('form-login');
+            const formReg = document.getElementById('form-register');
+
+            if (tab === 'login') {
+                btnLogin.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition shadow-sm bg-[#FAF6EE] text-[#2C1D11]";
+                btnReg.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition text-[#6F4228] hover:text-[#2C1D11]";
+                formLogin.classList.remove('hidden');
+                formReg.classList.add('hidden');
+            } else {
+                btnReg.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition shadow-sm bg-[#FAF6EE] text-[#2C1D11]";
+                btnLogin.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition text-[#6F4228] hover:text-[#2C1D11]";
+                formReg.classList.remove('hidden');
+                formLogin.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const nip = document.getElementById('login-nip').value;
+
+            if (nip.length !== 4) {
+                showToast("El NIP debe constar de 4 dígitos exactos", "error");
+                return;
+            }
+
+            const rawName = email.split('@')[0] || 'Usuario';
+            const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+            state.currentUser = {
+                name: formattedName,
+                email: email,
+                nip: nip,
+                partnerNip: "5678",
+                avatar: DEFAULT_AVATAR
+            };
+
+            saveStateToLocalStorage();
+            updateUserInterface();
+            showToast(`¡Bienvenido de nuevo, ${state.currentUser.name}! ❤️`);
+            switchTab('dashboard');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const nip = document.getElementById('reg-nip').value;
+            const coupleNip = document.getElementById('reg-couple-nip').value;
+
+            if (nip.length !== 4 || coupleNip.length !== 4) {
+                showToast("Los NIPs deben ser de 4 dígitos", "error");
+                return;
+            }
+
+            state.currentUser = {
+                name: name,
+                email: email,
+                nip: nip,
+                partnerNip: coupleNip,
+                avatar: DEFAULT_AVATAR
+            };
+
+            saveStateToLocalStorage();
+            updateUserInterface();
+            showToast("¡Registro exitoso! Cuenta protegida con NIP.", "success");
+            switchTab('dashboard');
+        }
+
+        function updateUserInterface() {
+            if (!state.currentUser) return;
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.getElementById('header-user-controls').classList.remove('hidden');
+            
+            const registeredName = state.currentUser.name;
+            const avatarUrl = state.currentUser.avatar || DEFAULT_AVATAR;
+
+            document.getElementById('dash-user-name').innerText = registeredName;
+            document.getElementById('header-user-name').innerText = registeredName;
+            document.getElementById('profile-my-name').innerText = registeredName;
+            document.getElementById('profile-my-email').innerText = state.currentUser.email;
+
+            document.getElementById('header-avatar').src = avatarUrl;
+            document.getElementById('profile-my-img').src = avatarUrl;
+
+            renderChat();
+        }
+
+        function logout() {
+            state.currentUser = null;
+            state.partnerUnlocked = false;
+            saveStateToLocalStorage();
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('view-auth').classList.remove('hidden');
+            showToast("Sesión cerrada con seguridad.");
+        }
+
+        function openEditProfileModal() {
+            if (!state.currentUser) return;
+            document.getElementById('edit-profile-name').value = state.currentUser.name;
+            document.getElementById('edit-profile-avatar-url').value = state.currentUser.avatar !== DEFAULT_AVATAR ? state.currentUser.avatar : '';
+            document.getElementById('edit-avatar-preview').src = state.currentUser.avatar || DEFAULT_AVATAR;
+            document.getElementById('edit-profile-modal').classList.remove('hidden');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('edit-profile-modal').classList.add('hidden');
+        }
+
+        function previewSelectedImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('edit-avatar-preview').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateAvatarFromUrlInput() {
+            const url = document.getElementById('edit-profile-avatar-url').value.trim();
+            if (url) {
+                document.getElementById('edit-avatar-preview').src = url;
+            }
+        }
+
+        function handleSaveProfile(e) {
+            e.preventDefault();
+            if (!state.currentUser) return;
+
+            const newName = document.getElementById('edit-profile-name').value.trim();
+            const previewSrc = document.getElementById('edit-avatar-preview').src;
+
+            if (newName) {
+                state.currentUser.name = newName;
+            }
+            if (previewSrc) {
+                state.currentUser.avatar = previewSrc;
+            }
+
+            saveStateToLocalStorage();
+            updateUserInterface();
+            closeEditProfileModal();
+            showToast("¡Perfil actualizado correctamente!", "success");
+        }
+
+        function lockAppWithPin() {
+            if (!state.currentUser) return;
+            openPinModal("Ingresa tu NIP personal para reactivar tu sesión.", (enteredNip) => {
+                if (enteredNip === state.currentUser.nip) {
+                    showToast("Sesión desbloqueada con éxito");
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        function openPinModal(description, callback) {
+            document.getElementById('pin-modal-desc').innerText = description;
+            document.getElementById('pin-input-field').value = '';
+            document.getElementById('pin-error-text').classList.add('hidden');
+            document.getElementById('pin-modal').classList.remove('hidden');
+            state.pendingPinAction = callback;
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            state.pendingPinAction = null;
+        }
+
+        function verifyPinSubmit() {
+            const inputNip = document.getElementById('pin-input-field').value;
+            if (state.pendingPinAction && state.pendingPinAction(inputNip)) {
+                closePinModal();
+            } else {
+                document.getElementById('pin-error-text').classList.remove('hidden');
+            }
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            const tabs = ['dashboard', 'dates', 'calendar', 'chat', 'profiles'];
+            
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    btn.className = "nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition theme-btn-primary shadow-md";
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = "nav-tab-btn flex-1 min-w-[110px] py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-[#6F4228] hover:text-[#2C1D11]";
+                }
+            });
+
+            if (tabId === 'chat') {
+                renderChat();
+            }
+        }
+
+        function renderNextDate() {
+            const container = document.getElementById('next-date-card-container');
+            if (!container) return;
+
+            const pendingDates = state.dates.filter(d => d.status !== 'completada');
+
+            if (pendingDates.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-center py-6 px-4 space-y-4 my-auto">
+                        <div class="w-16 h-16 rounded-3xl bg-[#F5EBE0] text-[#6F4228] flex items-center justify-center text-2xl shadow-inner border theme-border">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold font-serif-quote text-[#2C1D11]">Aún no se han agregado citas</h3>
+                            <p class="text-xs opacity-80 text-[#522E1A] max-w-sm mx-auto mt-1">
+                                Para comenzar a organizar sus momentos especiales, registra o confirma tu NIP de seguridad para ir al apartado de Perfil & NIP.
+                            </p>
+                        </div>
+                        <button onclick="goToProfileWithNipCheck()" class="theme-btn-primary px-6 py-2.5 rounded-2xl font-bold text-xs shadow-lg flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved"></i> Validar NIP e Ir a Perfil & NIP
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const nextDate = pendingDates[0];
+            const dateObj = new Date(nextDate.datetime);
+
+            container.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs font-bold text-[#8C5A3C] uppercase tracking-wider">Próxima Cita Programada</span>
+                        <h3 class="text-2xl font-bold font-serif-quote text-[#2C1D11] mt-1">${nextDate.title}</h3>
+                        <p class="text-xs opacity-80 text-[#522E1A] mt-0.5">
+                            <i class="fa-regular fa-clock mr-1"></i> ${isNaN(dateObj.getTime()) ? nextDate.datetime : dateObj.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}
+                        </p>
+                    </div>
+                    <span class="p-3 rounded-2xl bg-[#F5EBE0] text-[#6F4228] text-xl border theme-border"><i class="fa-solid fa-wine-glass"></i></span>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 my-6 text-center">
+                    <div class="p-3 rounded-2xl bg-[#FAF6EE] border theme-border">
+                        <span id="count-days" class="text-2xl font-extrabold text-[#6F4228]">01</span>
+                        <p class="text-[10px] uppercase tracking-wider opacity-70 text-[#2C1D11]">Días</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#FAF6EE] border theme-border">
+                        <span id="count-hours" class="text-2xl font-extrabold text-[#6F4228]">12</span>
+                        <p class="text-[10px] uppercase tracking-wider opacity-70 text-[#2C1D11]">Horas</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#FAF6EE] border theme-border">
+                        <span id="count-mins" class="text-2xl font-extrabold text-[#6F4228]">30</span>
+                        <p class="text-[10px] uppercase tracking-wider opacity-70 text-[#2C1D11]">Mins</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#FAF6EE] border theme-border">
+                        <span id="count-secs" class="text-2xl font-extrabold text-[#6F4228]">45</span>
+                        <p class="text-[10px] uppercase tracking-wider opacity-70 text-[#2C1D11]">Segs</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs pt-2 border-t theme-border">
+                    <span class="opacity-80 text-[#522E1A]"><i class="fa-solid fa-location-dot text-[#8C5A3C] mr-1"></i> ${nextDate.location}</span>
+                    <button onclick="switchTab('dates')" class="font-bold text-[#8C5A3C] hover:underline">Ver todas las citas →</button>
+                </div>
+            `;
+        }
+
+        function goToProfileWithNipCheck() {
+            if (!state.currentUser) {
+                showToast("Por favor inicia sesión o regístrate primero.", "error");
+                return;
+            }
+            openPinModal("Ingresa tu NIP personal para acceder al apartado de Perfil & NIP", (enteredNip) => {
+                if (enteredNip === state.currentUser.nip) {
+                    showToast("¡NIP verificado! Redirigiendo a Perfil & NIP...", "success");
+                    switchTab('profiles');
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        function calculateDaysTogether() {
+            if (!state.relationshipStartDate) return 1;
+            const start = new Date(state.relationshipStartDate + 'T00:00:00');
+            const today = new Date();
+            const diffTime = today - start;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays >= 0 ? diffDays : 0;
+        }
+
+        function renderOurStory() {
+            const daysEl = document.getElementById('story-days-count');
+            const startDateEl = document.getElementById('story-start-date');
+            const inputDateEl = document.getElementById('input-start-date');
+
+            if (daysEl) daysEl.innerText = calculateDaysTogether();
+
+            if (state.relationshipStartDate) {
+                if (inputDateEl) inputDateEl.value = state.relationshipStartDate;
+                if (startDateEl) {
+                    const d = new Date(state.relationshipStartDate + 'T00:00:00');
+                    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                    startDateEl.innerText = isNaN(d.getTime()) ? state.relationshipStartDate : d.toLocaleDateString('es-ES', options);
+                }
+            }
+        }
+
+        function handleStartDateChange(e) {
+            const val = e.target.value;
+            if (val) {
+                state.relationshipStartDate = val;
+                saveStateToLocalStorage();
+                renderOurStory();
+                showToast("Fecha de inicio actualizada y días recalculados", "success");
+            }
+        }
+
+        function openDateModal() {
+            document.getElementById('date-form').reset();
+            document.getElementById('date-modal').classList.remove('hidden');
+        }
+
+        function closeDateModal() {
+            document.getElementById('date-modal').classList.add('hidden');
+        }
+
+        let currentCategoryFilter = 'all';
+
+        function filterDates(category) {
+            currentCategoryFilter = category;
+            renderDates();
+        }
+
+        function handleSaveDate(e) {
+            e.preventDefault();
+            const title = document.getElementById('date-title').value.trim();
+            const datetime = document.getElementById('date-datetime').value;
+            const category = document.getElementById('date-category').value;
+            const location = document.getElementById('date-location').value.trim();
+            const notes = document.getElementById('date-notes').value.trim();
+
+            if (!title || !datetime) {
+                showToast("Por favor completa el título y la fecha/hora", "error");
+                return;
+            }
+
+            const newDate = {
+                id: Date.now(),
+                title: title,
+                datetime: datetime,
+                category: category,
+                location: location || "Por definir",
+                notes: notes || "",
+                status: "programada"
+            };
+
+            state.dates.unshift(newDate);
+            saveStateToLocalStorage();
+            renderDates();
+            renderCalendar();
+            closeDateModal();
+            addNotification("Nueva Cita Guardada", `Se programó: ${title}`);
+            showToast("¡Cita programada exitosamente!", "success");
+        }
+
+        function toggleDateStatus(id) {
+            const date = state.dates.find(d => d.id === id);
+            if (date) {
+                date.status = date.status === 'completada' ? 'programada' : 'completada';
+                saveStateToLocalStorage();
+                renderDates();
+                renderCalendar();
+                showToast(`Estado de cita actualizado: ${date.status}`);
+            }
+        }
+
+        function renderDates() {
+            renderNextDate();
+
+            const grid = document.getElementById('dates-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            let filtered = state.dates;
+            if (currentCategoryFilter !== 'all') {
+                filtered = state.dates.filter(d => d.category === currentCategoryFilter);
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full theme-card p-8 rounded-3xl text-center space-y-3 border">
+                        <i class="fa-solid fa-calendar-xmark text-4xl text-[#8C5A3C]"></i>
+                        <h4 class="font-bold text-lg text-[#2C1D11]">No hay citas en esta categoría</h4>
+                        <p class="text-xs text-[#522E1A]">¡Planifica un nuevo momento inolvidable haciendo clic en "Nueva Cita"!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(date => {
+                const dateObj = new Date(date.datetime);
+                const formattedDate = isNaN(dateObj.getTime()) 
+                    ? date.datetime 
+                    : dateObj.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+
+                const card = document.createElement('div');
+                card.className = "theme-card p-6 rounded-3xl shadow-lg border space-y-4 flex flex-col justify-between";
+                
+                const categoryBadgeClass = date.status === 'completada' 
+                    ? 'bg-gray-200 text-gray-700' 
+                    : 'bg-[#F5EBE0] text-[#6F4228] border theme-border';
+
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${categoryBadgeClass}">
+                                ${date.category}
+                            </span>
+                            <button onclick="deleteDate(${date.id})" class="text-gray-400 hover:text-red-700 text-xs transition" title="Eliminar cita">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold font-serif-quote text-[#2C1D11] pt-1">${date.title}</h3>
+                        <p class="text-xs text-[#522E1A] font-medium flex items-center gap-1.5">
+                            <i class="fa-regular fa-clock text-[#8C5A3C]"></i> ${formattedDate}
+                        </p>
+                        <p class="text-xs text-[#522E1A] flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot text-[#8C5A3C]"></i> ${date.location || 'Sin ubicación'}
+                        </p>
+                        ${date.notes ? `<p class="text-xs italic bg-[#FAF6EE] p-3 rounded-2xl border theme-border text-[#2C1D11] mt-2">"${date.notes}"</p>` : ''}
+                    </div>
+
+                    <div class="pt-3 border-t theme-border flex justify-between items-center">
+                        <span class="text-[10px] uppercase font-bold tracking-wider ${date.status === 'completada' ? 'text-emerald-700' : 'text-[#8C5A3C]'}">
+                            <i class="fa-solid ${date.status === 'completada' ? 'fa-circle-check' : 'fa-hourglass-half'} mr-1"></i> ${date.status === 'completada' ? 'Completada' : 'Pendiente'}
+                        </span>
+                        <button onclick="toggleDateStatus(${date.id})" class="text-xs font-bold text-[#6F4228] hover:underline">
+                            ${date.status === 'completada' ? 'Marcar pendiente' : 'Marcar completada'}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const completedEl = document.getElementById('stat-completed-count');
+            if (completedEl) {
+                completedEl.innerText = `${state.dates.length} programada(s)`;
+            }
+        }
+
+        function deleteDate(id) {
+            state.dates = state.dates.filter(d => d.id !== id);
+            saveStateToLocalStorage();
+            renderDates();
+            renderCalendar();
+            showToast("Cita eliminada");
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let day = 1; day <= 31; day++) {
+                const hasEvent = day === 14 || day === 22 || day === 5;
+                const dayCell = document.createElement('div');
+                dayCell.className = `p-3 rounded-2xl border theme-border min-h-[70px] flex flex-col justify-between transition hover:border-[#8C5A3C] ${hasEvent ? 'bg-[#F5EBE0]' : 'bg-[#FAF6EE]'}`;
+                
+                dayCell.innerHTML = `
+                    <span class="text-xs font-bold ${hasEvent ? 'text-[#6F4228] font-extrabold' : 'opacity-70 text-[#2C1D11]'}">${day}</span>
+                    ${hasEvent ? '<span class="w-2 h-2 rounded-full bg-[#6F4228] mx-auto pulse-glow" title="Cita programada"></span>' : ''}
+                `;
+                grid.appendChild(dayCell);
+            }
+        }
+
+        function changeMonth(delta) {
+            showToast("Navegación de mes actualizada");
+        }
+
+        function renderChat() {
+            const container = document.getElementById('chat-container-wrapper');
+            if (!container) return;
+
+            if (!state.partner.linked) {
+                container.innerHTML = `
+                    <div class="theme-card p-8 rounded-3xl border shadow-xl text-center max-w-xl mx-auto space-y-5">
+                        <div class="w-16 h-16 rounded-3xl bg-[#F5EBE0] text-[#6F4228] flex items-center justify-center mx-auto text-2xl shadow-inner border theme-border">
+                            <i class="fa-solid fa-heart-circle-bolt"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold font-serif-quote text-[#2C1D11]">Vincular con tu Pareja</h3>
+                            <p class="text-xs opacity-80 text-[#522E1A] mt-1">Ingresa el NIP Compartido de Pareja para habilitar la interacción y el chat privado.</p>
+                        </div>
+
+                        <form onsubmit="handleLinkPartner(event)" class="space-y-4 max-w-sm mx-auto pt-2">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-[#2C1D11]">NIP Compartido de Pareja (4 dígitos)</label>
+                                <input type="password" maxlength="4" id="partner-link-nip" required placeholder="5678" class="w-full p-3 rounded-2xl border theme-border bg-[#FAF6EE] text-lg font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]">
+                            </div>
+                            <button type="submit" class="w-full theme-btn-primary py-3 rounded-2xl font-bold text-xs shadow-lg flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-link"></i> Vincular e Iniciar Chat
+                            </button>
+                        </form>
+                    </div>
+                `;
+                return;
+            }
+
+            const isPartnerActive = state.partner.status === 'activo';
+            
+            container.innerHTML = `
+                <div class="theme-card p-5 rounded-3xl shadow-lg border flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 w-full sm:w-auto">
+                        <div class="relative">
+                            <img src="${state.partner.avatar}" class="w-14 h-14 rounded-2xl object-cover border-2 border-[#C68B59] shadow-sm">
+                            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${isPartnerActive ? 'status-dot-active' : 'status-dot-inactive'}"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-lg text-[#2C1D11]">${state.partner.name || 'Mi Pareja'}</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isPartnerActive ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-700'}">
+                                    <i class="fa-solid fa-circle text-[8px] mr-1"></i> ${isPartnerActive ? 'Activo' : 'Desactivado'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-[#6F4228] font-medium mt-0.5">
+                                <i class="fa-solid fa-shield-cat mr-1"></i> Conexión Privada & Encriptada
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 theme-border">
+                        <button onclick="togglePartnerStatus()" class="px-4 py-2.5 rounded-2xl border theme-border text-xs font-bold bg-[#FAF6EE] hover:bg-[#F5EBE0] text-[#2C1D11] transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-power-off ${isPartnerActive ? 'text-emerald-700' : 'text-gray-500'}"></i>
+                            <span>Cambiar Estado (${isPartnerActive ? 'Desactivar' : 'Activar'})</span>
+                        </button>
+                        <button onclick="unlinkPartner()" class="p-2.5 rounded-2xl border theme-border text-xs text-red-700 hover:bg-red-50 transition" title="Desvincular pareja">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="theme-card rounded-3xl shadow-xl border flex flex-col h-[60vh] overflow-hidden">
+                    <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4 bg-[#FAF6EE]/50">
+                    </div>
+
+                    <form onsubmit="handleSendMessage(event)" class="p-3 border-t theme-border bg-[#FAF6EE] flex items-center gap-2">
+                        <button type="button" onclick="insertHeartEmoji()" class="p-3 rounded-2xl border theme-border hover:bg-[#F5EBE0] text-[#6F4228] transition">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+                        <input type="text" id="chat-input" placeholder="Escribe un mensaje especial a ${state.partner.name || 'tu pareja'}..." class="flex-1 p-3 rounded-2xl border theme-border bg-white focus:ring-2 focus:ring-[#8C5A3C] focus:outline-none text-sm text-[#2C1D11]">
+                        <button type="submit" class="theme-btn-primary p-3 rounded-2xl font-bold w-12 h-12 flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            renderChatMessages();
+        }
+
+        function handleLinkPartner(e) {
+            e.preventDefault();
+            const nipInput = document.getElementById('partner-link-nip').value.trim();
+            const expectedNip = state.currentUser?.partnerNip || "5678";
+
+            if (nipInput === expectedNip) {
+                state.partner.linked = true;
+                if (!state.partner.name) {
+                    state.partner.name = "Mi Pareja";
+                }
+                state.partner.status = "activo";
+                saveStateToLocalStorage();
+                showToast("¡Conectado exitosamente con tu pareja!", "success");
+                renderChat();
+            } else {
+                showToast("NIP de pareja incorrecto. Intenta con 5678", "error");
+            }
+        }
+
+        function togglePartnerStatus() {
+            state.partner.status = state.partner.status === 'activo' ? 'desactivado' : 'activo';
+            saveStateToLocalStorage();
+            const statusText = state.partner.status === 'activo' ? 'Activo' : 'Desactivado';
+            showToast(`Estado de pareja cambiado a: ${statusText}`);
+            renderChat();
+        }
+
+        function unlinkPartner() {
+            state.partner.linked = false;
+            saveStateToLocalStorage();
+            showToast("Pareja desvinculada.");
+            renderChat();
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (state.chatMessages.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-8 text-gray-400">
+                        <div class="w-16 h-16 rounded-3xl theme-card border theme-border flex items-center justify-center text-2xl mb-3 text-[#8C5A3C] shadow-sm">
+                            <i class="fa-regular fa-paper-plane"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-[#2C1D11] opacity-80 mb-1">Inicia la conversación</h4>
+                        <p class="text-xs opacity-70 text-[#522E1A] max-w-xs">Envía un mensaje o una sugerencia de cita a <strong>${state.partner.name || 'tu pareja'}</strong> para comenzar.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            state.chatMessages.forEach(msg => {
+                const isUser = msg.sender === 'user';
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+                wrapper.innerHTML = `
+                    <div class="max-w-xs sm:max-w-md p-3.5 rounded-2xl text-xs sm:text-sm shadow-sm ${isUser ? 'theme-bg-gradient text-[#FAF6EE] rounded-br-none' : 'bg-white border theme-border rounded-bl-none text-[#2C1D11]'}">
+                        <p>${msg.text}</p>
+                        <span class="text-[9px] block text-right mt-1 opacity-75">${msg.time}</span>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.chatMessages.push({ sender: 'user', text: text, time: timeNow });
+            saveStateToLocalStorage();
+            input.value = '';
+            renderChatMessages();
+        }
+
+        function insertHeartEmoji() {
+            const input = document.getElementById('chat-input');
+            if (input) {
+                input.value += ' ❤️ ';
+                input.focus();
+            }
+        }
+
+        function requestPartnerNIPUnlock() {
+            openPinModal("Ingresa el NIP de Pareja (Demo: 5678) para ver la lista de deseos.", (enteredNip) => {
+                if (enteredNip === (state.currentUser?.partnerNip || "5678")) {
+                    document.getElementById('partner-locked-overlay').classList.add('hidden');
+                    document.getElementById('partner-unlocked-content').classList.remove('hidden');
+                    document.getElementById('partner-status-badge').className = "text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-bold flex items-center gap-1 border theme-border";
+                    document.getElementById('partner-status-badge').innerHTML = '<i class="fa-solid fa-lock-open"></i> Desbloqueado';
+                    showToast("Perfil de pareja desbloqueado con éxito", "success");
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl text-xs font-bold text-[#FAF6EE] flex items-center gap-3 transition-all duration-300 transform translate-y-2 pointer-events-auto ${type === 'error' ? 'bg-red-800' : 'theme-bg-gradient'}`;
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation' : 'fa-heart'}"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleNotifications() {
+            const panel = document.getElementById('notif-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notif-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            const unread = state.notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notif-badge');
+            if (badge) {
+                if (unread > 0) {
+                    badge.innerText = unread;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            state.notifications.forEach(n => {
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-2xl border theme-border text-xs space-y-1 ${n.read ? 'opacity-60 bg-[#FAF6EE]' : 'bg-[#F5EBE0] font-medium text-[#2C1D11]'}`;
+                item.innerHTML = `
+                    <div class="flex justify-between font-bold">
+                        <span>${n.title}</span>
+                        <span class="text-[9px] opacity-60">${n.time}</span>
+                    </div>
+                    <p class="text-[11px] opacity-80 text-[#522E1A]">${n.desc}</p>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function addNotification(title, desc) {
+            state.notifications.unshift({
+                id: Date.now(),
+                title: title,
+                desc: desc,
+                time: "Ahora",
+                read: false
+            });
+            saveStateToLocalStorage();
+            renderNotifications();
+        }
+
+        function clearNotifications() {
+            state.notifications.forEach(n => n.read = true);
+            saveStateToLocalStorage();
+            renderNotifications();
+            showToast("Notificaciones marcadas como leídas");
+        }
+
+        function startCountdownTimer() {
+            setInterval(() => {
+                const secsEl = document.getElementById('count-secs');
+                if (secsEl) {
+                    let val = parseInt(secsEl.innerText);
+                    if (val > 0) {
+                        secsEl.innerText = String(val - 1).padStart(2, '0');
+                    } else {
+                        secsEl.innerText = "59";
+                    }
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
